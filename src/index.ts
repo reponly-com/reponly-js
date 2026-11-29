@@ -12,6 +12,8 @@
  *   await chat.markRead(conversationId, lastSeq); // while your chat UI is visible
  *   const triggers = watchTriggers(config.triggers, { projectKey, onShow }); // automatic messages
  *   const presence = watchPresence({ projectKey, baseUrl, visitorKey, onPreview }); // live visitors
+ *   const blocks = parseMessage(message.content); // quotes, lists, code, links: render as you like
+ *   const edit = typedEdit(value, cursor, event.inputType, event.data); // arrows and lists while typing
  */
 import type {
   ApiResponse,
@@ -37,6 +39,19 @@ export {
   type PresenceWatchOptions,
   type PresenceWatcher,
 } from "./presence.js";
+export {
+  draftWithQuote,
+  parseInline,
+  parseMessage,
+  plainText,
+  replyQuote,
+  withoutLeadingQuote,
+  QUOTE_MAX_LENGTH,
+  type Block,
+  type Inline,
+} from "./markdown.js";
+export { BULLET, NUMBER_MARK, typedEdit, type TypedEdit } from "./composerTyping.js";
+export { linkify, type TextSegment } from "./linkify.js";
 export {
   pickTrigger,
   watchTriggers,

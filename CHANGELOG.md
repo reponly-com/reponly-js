@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Message formatting, the same as Reponly's widget and inbox: `parseMessage(content)` returns quotes, bullet and numbered lists, code blocks, inline code and links as a tree to render (`Block`, `Inline`). `parseInline` and `linkify` are there for single lines.
+- `typedEdit(value, cursor, inputType, data)`: arrows (`->` →, `<-` ←, `<->` ↔) and lists while typing in your composer, never from pasted text or inside code. Lists come from typing only: `• ` items, and numbered items whose `1.` is followed by a no-break space (`NUMBER_MARK`).
+- Replies: `replyQuote(content, fileNames)` and `draftWithQuote(draft, quote)` put a short quote of the message at the top of the draft. `plainText(content)` is a one-line preview without the quote or markers.
+- `exports` has a `default` entry, so tools that resolve with the `require` condition (Jest, for one) find the package.
+- Docs: which files `uploadAttachment` accepts, which files `uploadAttachment` accepts, an `accept` list for your file input, and what the server now refuses (programs and scripts inside zips, Office macros and remote content, PDFs with JavaScript or attached files, CSV formulas that run programs). Refusals throw `ReponlyError` with `code: "validation_failed"`. No code changes.
+
 ## 0.1.5
 
 - Package metadata only: a clearer npm description and keywords, and links to the hosted docs and `llms-full.txt`. No code changes.

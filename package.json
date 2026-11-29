@@ -1,6 +1,6 @@
 {
   "name": "reponly",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Live chat and customer support SDK for Reponly: build your own in-app support chat widget, with real-time messages, file uploads and live visitors. No dependencies.",
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,8 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },

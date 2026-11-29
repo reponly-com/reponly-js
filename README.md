@@ -156,7 +156,76 @@ if (config.attachments) {
 }
 ```
 
-Show image attachments (`kind: "image"`) inline and other files as download links.
+Accepted: images (PNG, JPEG, GIF, WebP, HEIC), SVG, PDF, text files (`.txt`, `.csv`, `.log`, `.json`, `.md`), Word, Excel and PowerPoint (`.docx`, `.xlsx`, `.pptx`), zip archives and videos (MP4, MOV, WebM). Limit the picker to them:
+
+```html
+<input type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.heif,.svg,.pdf,.txt,.csv,.log,.json,.md,.docx,.xlsx,.pptx,.zip,.mp4,.m4v,.mov,.webm" />
+```
+
+The server reads each file's contents, not its name. It refuses HTML, programs and scripts, and files that carry them: zips with programs, scripts, other archive formats or a password; Office files with macros, embedded programs or content loaded from the internet; PDFs with JavaScript or attached files; CSVs with formulas that run programs. A refused upload throws a `ReponlyError` with `code: "validation_failed"` and a message you can show as is.
+
+Show images (`kind: "image"`) inline, and open them and videos in a viewer on your page. Show other files as download links: they are served as downloads, so a plain link (no `target="_blank"`) saves them.
+
+## Message formatting
+
+Messages are plain text with a small Markdown subset, the same one Reponly's own widget shows: `> ` quotes, `• ` bullet lists, numbered lists, ``` code blocks and `inline code`, plus links. `parseMessage` turns a message into a tree for you to render; it adds no dependencies.
+
+```ts
+import { parseMessage, type Block, type Inline } from "reponly";
+
+function renderInline(inline: Inline): Node {
+  if (inline.type === "code") return el("code", inline.text);
+  if (inline.type === "link") {
+    const a = el("a", inline.text);
+    a.href = inline.href; // only http(s) and mailto links come out
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+  return document.createTextNode(inline.text);
+}
+
+function renderBlock(block: Block): Node {
+  if (block.type === "paragraph") return el("p", ...block.inlines.map(renderInline));
+  if (block.type === "code") return el("pre", el("code", block.text));
+  if (block.type === "quote") return el("blockquote", ...block.blocks.map(renderBlock));
+  const list = el(block.ordered ? "ol" : "ul", ...block.items.map((item) => el("li", ...item.map(renderBlock))));
+  if (block.ordered && block.start !== 1) list.setAttribute("start", String(block.start));
+  return list;
+}
+
+bubble.replaceChildren(...parseMessage(message.content).map(renderBlock));
+// el(tag, ...children) creates the element and appends strings as text nodes.
+```
+
+Render text as text (text nodes, or JSX), never as HTML. Keep `white-space: pre-wrap` on paragraphs so line breaks show.
+
+**Lists come from typing.** A pasted `- ` or `1. ` stays plain text. In your composer, call `typedEdit` from the textarea's `input` event: it turns `* ` and `- ` at the start of a line into `• `, marks a typed `1. ` (its space becomes a no-break space, which is what makes a numbered item), continues a list on Enter, and turns `->`, `<-`, `<->` into →, ←, ↔. Pasted text, and text inside code, is left alone.
+
+```ts
+import { typedEdit } from "reponly";
+
+textarea.addEventListener("input", (event) => {
+  const { inputType, data } = event as InputEvent;
+  const edit = typedEdit(textarea.value, textarea.selectionStart, inputType, data);
+  if (!edit) return;
+  textarea.value = edit.value;
+  textarea.setSelectionRange(edit.cursor, edit.cursor);
+});
+```
+
+In React, do the same in `onChange` with `event.nativeEvent`, and restore the cursor in a layout effect after the state update.
+
+**Replies** quote what they answer. Offer Reply on each message and put the quote at the top of the draft:
+
+```ts
+import { draftWithQuote, replyQuote } from "reponly";
+
+const quote = replyQuote(message.content, message.attachments.map((file) => file.name));
+textarea.value = draftWithQuote(textarea.value, quote); // "> …", a blank line, then the draft
+```
+
+`plainText(content)` gives one line of a message without its quote or markers, for previews and notifications.
 
 ## Email fallback and read receipts
 
@@ -206,6 +275,10 @@ Every failed call throws a `ReponlyError` with `code`, `message`, `status` and `
 | `getVisitorKey(projectKey, storage?)` | This browser's visitor key on your site, created once. |
 | `watchPresence(options)` | Reports the visitor's page for live visitors and hands over unread agent replies. Returns `{ visitorKey, previewSeen, refresh, stop }`. |
 | `subscribe(handler)` | Real-time events: `message.created`, `message.updated`, `message.deleted`, `restriction.updated` and `connection` (`open` after every (re)subscribe: refetch then). Reuses the session from `connect()`. Returns an unsubscribe function. |
+| `parseMessage(content)` | A message as blocks (paragraphs, quotes, lists, code) with inline code and links. See Message formatting. |
+| `typedEdit(value, cursor, inputType, data)` | What typing turns into in your composer (arrows, lists), or `null`. |
+| `replyQuote(content, fileNames?)` / `draftWithQuote(draft, quote)` | Start a reply that quotes a message. |
+| `plainText(content)` | One line of a message, for previews. |
 
 ## License
 
