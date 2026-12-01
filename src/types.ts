@@ -93,6 +93,68 @@ export type TriggerView = {
   audience: TriggerAudience;
 };
 
+/**
+ * Whose photo the chat button shows, and only while that person is online: "off", the agent
+ * who last answered this visitor ("last_contact"), or that agent else anyone online
+ * ("any_available").
+ */
+export type LauncherAgentMode = "off" | "last_contact" | "any_available";
+
+/**
+ * "card": the agent's photo and first name (else the product's icon and name) beside the text.
+ * "bubble": just the text.
+ */
+export type GreetingStyle = "card" | "bubble";
+
+/** What points from the greeting to the chat button: nothing, a triangle, or thought circles. */
+export type GreetingTail = "none" | "triangle" | "thought";
+
+/** "light": white with dark text. "brand": the widget's brand colour. */
+export type GreetingColor = "light" | "brand";
+
+export type LauncherGreeting = {
+  enabled: boolean;
+  /** Empty = the widget's welcome text; see `greetingText()`. */
+  text: string;
+  style: GreetingStyle;
+  tail: GreetingTail;
+  /** Turned a few degrees, rising toward the chat button's side. */
+  tilted: boolean;
+  /** A small × that hides the greeting for good for this visitor. */
+  closeButton: boolean;
+  color: GreetingColor;
+  /** Seconds on the page before it shows. */
+  delaySeconds: number;
+};
+
+export type LauncherSettings = {
+  agent: LauncherAgentMode;
+  /** A green dot on the agent's photo. */
+  onlineDot: boolean;
+  greeting: LauncherGreeting;
+};
+
+/**
+ * The agent to show on the chat button. Only ever someone online right now: their photo next
+ * to your chat says "a person is here", so it disappears when they go.
+ */
+export type AvailableAgentView = {
+  /** First name only, as in the chat. */
+  name: string;
+  /** Profile photo, or null to show their initial. */
+  avatarUrl: string | null;
+  /** This agent answered the visitor before. */
+  talkedBefore: boolean;
+};
+
+/** What POST /api/v1/agent answers. */
+export type AgentAvailabilityView = {
+  /** Null when nobody fitting the product's setting is online. */
+  agent: AvailableAgentView | null;
+  /** Ask again after this many seconds; 0 = the agent photo is off, stop asking. */
+  refreshSeconds: number;
+};
+
 /** An agent reply the visitor hasn't read yet, for a bubble by your closed chat (live visitors). */
 export type PresencePreview = {
   messageId: string;
@@ -152,6 +214,8 @@ export type PublicProjectConfig = {
   realtime: RealtimeClientConfig;
   /** Enabled automatic messages (Pro only; empty otherwise). */
   triggers: TriggerView[];
+  /** An agent's photo on the chat button and the greeting bubble; ask POST /api/v1/agent who. */
+  launcher: LauncherSettings;
 };
 
 export type CustomerSessionView = {

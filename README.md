@@ -121,6 +121,31 @@ await chat.sendMessage(text, { welcomeShown: true, triggerId: trigger?.id });
 
 Only a new conversation takes the trigger as its greeting. If the visitor already has one, show the trigger's text, but there's no need to send `triggerId`. Call `watcher.refresh()` after `canShow()` turns true again, and `watcher.stop()` when your UI unmounts. `pickTrigger(triggers, { path, returning, isShown })` is the matching rule on its own, if you schedule things yourself.
 
+## The chat button: an agent's photo and a greeting
+
+`config.launcher` holds the product's chat button settings (Widget → Chat button in Reponly). The hosted widget uses them, and your UI can too.
+
+**An online agent's photo.** When `config.launcher.agent` isn't `"off"`, put an agent's photo on your chat button while they're online. `watchAgent` asks Reponly who to show, following the product's setting: the agent who last answered this visitor (`"last_contact"`), or that agent else anyone online (`"any_available"`). It only ever hands over someone who is online now, and `null` once they're gone. Online already accounts for each agent's working hours and any Away status they set, so your UI has nothing more to check:
+
+```ts
+import { getVisitorKey, ReponlyClient, watchAgent } from "reponly";
+
+const visitorKey = getVisitorKey("pk_...");
+const chat = new ReponlyClient({ projectKey: "pk_...", baseUrl: "https://reponly.com", visitorKey });
+
+const agent = watchAgent(chat, {
+  onChange: (agent) => {
+    if (!agent) return showChatIcon();
+    showFace(agent.avatarUrl ?? agent.name[0]); // first name only; avatarUrl may be null
+    showOnlineDot(config.launcher.onlineDot);    // a green dot, if the product wants one
+  },
+});
+```
+
+It asks while the tab is visible, every 30 seconds and when the tab becomes visible again, and stops by itself when the photo is off. It sends the customer token once your chat has a session, else the `visitorKey`, so pass `visitorKey` to the client to know who a guest talked to before. `agent.talkedBefore` is true for the agent who answered this visitor before. Call `agent.refresh()` after `identify()`, and `agent.stop()` when your UI unmounts. `chat.getAvailableAgent()` asks once.
+
+**A greeting bubble.** When `config.launcher.greeting.enabled` is true, show `greetingText(config.launcher.greeting, config.appearance.welcomeText)` in a bubble by your chat button after `greeting.delaySeconds`, to visitors who haven't opened your chat yet. Stop showing it once they open the chat or dismiss it. How the hosted widget draws it: `greeting.style` is `"card"` (the agent's photo and first name, else your product's icon and name, beside the text) or `"bubble"` (just the text); `greeting.tail` is `"none"`, `"triangle"` (pointing at the button) or `"thought"` (a larger and a smaller circle, like a thought); `greeting.tilted` turns it a few degrees, rising toward the button's side; `greeting.color` is `"light"` or `"brand"`. With `greeting.closeButton` it has a small ×; once closed, don't greet that visitor again. Otherwise it stays until they open the chat. A reply preview or an automatic message takes its place when one shows.
+
 ## Live visitors (Pro)
 
 The hosted widget reports which page each visitor is on, so they appear on the Live page and as "Online now" in the inbox, and agents can message them before they ever open the chat. A custom UI does the same with `watchPresence`. Run it on every page, not only while the chat is open:
@@ -272,6 +297,9 @@ Every failed call throws a `ReponlyError` with `code`, `message`, `status` and `
 | `setContactEmail(email)` | The address replies are emailed to. |
 | `markRead(conversationId, seq)` | Read receipt. |
 | `watchTriggers(triggers, options)` | Shows automatic messages with the hosted widget's rules. Returns `{ chatOpened, refresh, stop }`. |
+| `getAvailableAgent()` | The online agent to show on your chat button, or `agent: null`. |
+| `watchAgent(client, { onChange, isVisible? })` | Keeps your chat button's agent photo current. Returns `{ current, refresh, stop }`. |
+| `greetingText(greeting, welcomeText)` | The greeting bubble's text: its own, else the welcome text. |
 | `getVisitorKey(projectKey, storage?)` | This browser's visitor key on your site, created once. |
 | `watchPresence(options)` | Reports the visitor's page for live visitors and hands over unread agent replies. Returns `{ visitorKey, previewSeen, refresh, stop }`. |
 | `subscribe(handler)` | Real-time events: `message.created`, `message.updated`, `message.deleted`, `restriction.updated` and `connection` (`open` after every (re)subscribe: refetch then). Reuses the session from `connect()`. Returns an unsubscribe function. |

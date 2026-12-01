@@ -12,10 +12,12 @@
  *   await chat.markRead(conversationId, lastSeq); // while your chat UI is visible
  *   const triggers = watchTriggers(config.triggers, { projectKey, onShow }); // automatic messages
  *   const presence = watchPresence({ projectKey, baseUrl, visitorKey, onPreview }); // live visitors
+ *   const agent = watchAgent(chat, { onChange }); // an online agent's photo on your chat button
  *   const blocks = parseMessage(message.content); // quotes, lists, code, links: render as you like
  *   const edit = typedEdit(value, cursor, event.inputType, event.data); // arrows and lists while typing
  */
 import type {
+  AgentAvailabilityView,
   ApiResponse,
   AttachmentView,
   CustomerConversationView,
@@ -52,6 +54,13 @@ export {
 } from "./markdown.js";
 export { BULLET, NUMBER_MARK, typedEdit, type TypedEdit } from "./composerTyping.js";
 export { linkify, type TextSegment } from "./linkify.js";
+export {
+  greetingText,
+  watchAgent,
+  type AgentSource,
+  type AgentWatchOptions,
+  type AgentWatcher,
+} from "./agent.js";
 export {
   pickTrigger,
   watchTriggers,
@@ -312,6 +321,18 @@ export class ReponlyClient {
   logout(): void {
     this.customerId = null;
     this.setToken(null);
+  }
+
+  /**
+   * The agent to show on your chat button, if one is online (`agent` is null otherwise). Sends
+   * the customer token when there is a session, else the `visitorKey`; never starts a session.
+   * Prefer `watchAgent(client, { onChange })`, which asks again at the pace the server sets.
+   */
+  getAvailableAgent(): Promise<AgentAvailabilityView> {
+    return this.request<AgentAvailabilityView>("/api/v1/agent", {
+      method: "POST",
+      body: JSON.stringify({ projectKey: this.projectKey, visitorKey: this.visitorKey }),
+    });
   }
 
   getStatus(): Promise<CustomerStatusView> {

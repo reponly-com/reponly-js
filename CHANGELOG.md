@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- An online agent's photo on your chat button: `watchAgent(client, { onChange })` hands over the agent to show, following the product's setting, and `null` when nobody fitting is online. `client.getAvailableAgent()` asks once (`POST /api/v1/agent`, with the customer token or `visitorKey`). Who counts as online already follows each agent's working hours and Away status; nothing to do in your UI.
+- `PublicProjectConfig.launcher`: the chat button settings. `agent` (`"off"`, `"last_contact"`, `"any_available"`), `onlineDot`, and `greeting` (`enabled`, `text`, `style`, `tail`, `tilted`, `closeButton`, `color`, `delaySeconds`) for a greeting bubble shown to visitors who haven't opened the chat yet.
+- `greetingText(greeting, welcomeText)`: the greeting's own text, else the welcome text.
+- Types: `LauncherSettings`, `LauncherGreeting`, `LauncherAgentMode`, `GreetingStyle`, `GreetingTail`, `GreetingColor`, `AvailableAgentView`, `AgentAvailabilityView`, `AgentSource`, `AgentWatcher`, `AgentWatchOptions`.
+
 ## 0.2.0
 
 - Message formatting, the same as Reponly's widget and inbox: `parseMessage(content)` returns quotes, bullet and numbered lists, code blocks, inline code and links as a tree to render (`Block`, `Inline`). `parseInline` and `linkify` are there for single lines.
