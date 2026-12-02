@@ -187,6 +187,26 @@ Accepted: images (PNG, JPEG, GIF, WebP, HEIC), SVG, PDF, text files (`.txt`, `.c
 <input type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.heif,.svg,.pdf,.txt,.csv,.log,.json,.md,.docx,.xlsx,.pptx,.zip,.mp4,.m4v,.mov,.webm" />
 ```
 
+### Screenshots of the page
+
+`captureScreenshot()` takes a picture of what the visitor sees on the page, so they can show the problem instead of describing it. It draws the page from its own HTML and CSS: no permission prompt, nothing to install, and it works on phones. Upload the file like any other:
+
+```ts
+import { captureScreenshot } from "reponly";
+
+screenshotButton.onclick = async () => {
+  const shot = await captureScreenshot({ exclude: [chatRoot] }); // a PNG File of the visible page
+  const file = await chat.uploadAttachment(shot);
+  pendingAttachmentIds.push(file.id); // show it in your composer, send with the next message
+};
+```
+
+- `exclude`: elements or CSS selectors to leave out, such as your chat UI. They keep their space. Put `data-reponly-ignore` on anything else a screenshot must never show (account numbers, say); password fields are always masked.
+- `scale`: image pixels per CSS pixel. Defaults to the screen's, at most 2.
+- `maxBytes`: a PNG over this is saved as JPEG, then at half size. Defaults to 10 MB, the upload limit.
+
+It captures the visible part of the page, with fixed and sticky elements, scrolled lists and typed form values where they are on screen. Fonts and images are copied into the picture, so other sites' images that don't allow CORS come out empty, as do iframes and the shadow content of web components. It rejects with an `Error` (a message you can show) when the browser can't draw the page, for example when the page's Content Security Policy blocks `data:` images. Call it from your own page, not from inside an iframe: the code can only see the document it runs in.
+
 The server reads each file's contents, not its name. It refuses HTML, programs and scripts, and files that carry them: zips with programs, scripts, other archive formats or a password; Office files with macros, embedded programs or content loaded from the internet; PDFs with JavaScript or attached files; CSVs with formulas that run programs. A refused upload throws a `ReponlyError` with `code: "validation_failed"` and a message you can show as is.
 
 Show images (`kind: "image"`) inline, and open them and videos in a viewer on your page. Show other files as download links: they are served as downloads, so a plain link (no `target="_blank"`) saves them.
@@ -294,6 +314,7 @@ Every failed call throws a `ReponlyError` with `code`, `message`, `status` and `
 | `listConversations()` / `getMessages(id, afterSeq?)` | History, newest conversation first. |
 | `sendMessage(content, options?)` | Options: `conversationId`, `clientMessageId`, `attachmentIds`, `contactEmail`, `context`, `welcomeShown`, `triggerId`. |
 | `uploadAttachment(file, name?)` | Upload one file and get back an `AttachmentView`. |
+| `captureScreenshot(options?)` | A PNG `File` of the visible page (your chat left out with `exclude`), ready for `uploadAttachment`. |
 | `setContactEmail(email)` | The address replies are emailed to. |
 | `markRead(conversationId, seq)` | Read receipt. |
 | `watchTriggers(triggers, options)` | Shows automatic messages with the hosted widget's rules. Returns `{ chatOpened, refresh, stop }`. |

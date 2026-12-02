@@ -8,6 +8,7 @@
  *   await chat.sendMessage("Hi!");             // sends the current page + locale with it
  *   const file = await chat.uploadAttachment(fileInput.files[0]);
  *   await chat.sendMessage("Screenshot", { attachmentIds: [file.id] });
+ *   const shot = await chat.uploadAttachment(await captureScreenshot({ exclude: [chatRoot] }));
  *   await chat.setContactEmail("me@example.com"); // replies reach them by email after they leave
  *   await chat.markRead(conversationId, lastSeq); // while your chat UI is visible
  *   const triggers = watchTriggers(config.triggers, { projectKey, onShow }); // automatic messages
@@ -54,6 +55,11 @@ export {
 } from "./markdown.js";
 export { BULLET, NUMBER_MARK, typedEdit, type TypedEdit } from "./composerTyping.js";
 export { linkify, type TextSegment } from "./linkify.js";
+export {
+  captureScreenshot,
+  SCREENSHOT_IGNORE_ATTRIBUTE,
+  type ScreenshotOptions,
+} from "./screenshot.js";
 export {
   greetingText,
   watchAgent,

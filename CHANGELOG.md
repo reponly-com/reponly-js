@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- `captureScreenshot({ exclude, scale, maxBytes })`: a screenshot of what the visitor sees on the page, as a PNG `File` to send with `uploadAttachment`. Drawn from the page's own HTML and CSS: no permission prompt and no dependencies. Leave your chat UI out with `exclude`; anything marked `data-reponly-ignore` (`SCREENSHOT_IGNORE_ATTRIBUTE`) is hidden and password fields are masked. Large pictures fall back to JPEG, then half size, to stay under the 10 MB upload limit.
+
 ## 0.3.0
 
 - An online agent's photo on your chat button: `watchAgent(client, { onChange })` hands over the agent to show, following the product's setting, and `null` when nobody fitting is online. `client.getAvailableAgent()` asks once (`POST /api/v1/agent`, with the customer token or `visitorKey`). Who counts as online already follows each agent's working hours and Away status; nothing to do in your UI.
