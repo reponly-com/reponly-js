@@ -1,9 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- `PublicProjectConfig.screenshots` and `PublicProjectConfig.emoji`: whether the product's message box offers a screenshot button and an emoji picker. `attachments` now also follows the product's setting, not only whether the server can store files. Hide the buttons that are off. With files and screenshots both off, `uploadAttachment` is refused with `code: "forbidden"`.
+
 ## 0.4.0
 
 - `captureScreenshot({ exclude, scale, maxBytes })`: a screenshot of what the visitor sees on the page, as a PNG `File` to send with `uploadAttachment`. Drawn from the page's own HTML and CSS: no permission prompt and no dependencies. Leave your chat UI out with `exclude`; anything marked `data-reponly-ignore` (`SCREENSHOT_IGNORE_ATTRIBUTE`) is hidden and password fields are masked. Large pictures fall back to JPEG, then half size, to stay under the 10 MB upload limit.
-- `PublicProjectConfig.screenshots` and `PublicProjectConfig.emoji`: whether the product's message box offers a screenshot button and an emoji picker. `attachments` now also follows the product's setting, not only whether the server can store files. Hide the buttons that are off. With files and screenshots both off, `uploadAttachment` is refused with `code: "forbidden"`.
 
 ## 0.3.0
 
