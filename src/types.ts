@@ -209,8 +209,12 @@ export type PublicProjectConfig = {
   paused: boolean;
   /** When to ask guests for an email (identified customers with an email are never asked). */
   askForEmail: AskForEmail;
-  /** File uploads are set up on this server, so the chat can offer attachments. */
+  /** Offer file attachments: uploads are set up and turned on for this product. */
   attachments: boolean;
+  /** Offer a screenshot of the page (`captureScreenshot`, uploaded like a file): set up and turned on. */
+  screenshots: boolean;
+  /** Offer an emoji picker. */
+  emoji: boolean;
   realtime: RealtimeClientConfig;
   /** Enabled automatic messages (Pro only; empty otherwise). */
   triggers: TriggerView[];

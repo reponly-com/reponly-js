@@ -38,7 +38,7 @@ const chat = new ReponlyClient({
 // visitor gets the same chat.
 await chat.connect();
 
-const config = await chat.getConfig(); // welcome text, availability, askForEmail, attachments
+const config = await chat.getConfig(); // welcome text, availability, askForEmail, attachments, screenshots, emoji
 
 const off = chat.subscribe((event) => {
   if (event.type === "message.created") render(event.message);
@@ -174,6 +174,8 @@ It reports while the tab is visible, every 15 seconds and on client-side navigat
 
 Upload first, then send the ids. A message can contain only files.
 
+Each product chooses which buttons its message box offers (Widget settings → Message box), and the config says which are on: `attachments` (a file picker, drop and paste), `screenshots` (a camera, below) and `emoji` (an emoji picker). Hide what's off. File storage not set up on the server turns `attachments` and `screenshots` off too. With both off, `uploadAttachment` is refused with `code: "forbidden"`.
+
 ```ts
 if (config.attachments) {
   const file = await chat.uploadAttachment(input.files[0]); // up to 10 MB
@@ -194,6 +196,7 @@ Accepted: images (PNG, JPEG, GIF, WebP, HEIC), SVG, PDF, text files (`.txt`, `.c
 ```ts
 import { captureScreenshot } from "reponly";
 
+screenshotButton.hidden = !config.screenshots;
 screenshotButton.onclick = async () => {
   const shot = await captureScreenshot({ exclude: [chatRoot] }); // a PNG File of the visible page
   const file = await chat.uploadAttachment(shot);
